@@ -1,0 +1,67 @@
+{
+  "name": "agent-marshal",
+  "version": "0.1.0",
+  "description": "Self-hosted mission control for CLI coding agents — manage a portfolio of projects, dispatch Claude Code / Codex / Gemini across a fleet, and convene a Board of Directors. Provider-agnostic, sandbox-by-default.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gregstencel/marshal.git"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "gemini",
+    "agent-orchestration",
+    "self-hosted",
+    "tmux",
+    "mcp",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "marshal": "bin/marshal.mjs"
+  },
+  "files": [
+    "bin/",
+    "packages/selfhost/",
+    "packages/council/",
+    "packages/shared/",
+    "packages/mcp/",
+    "apps/web/dist/",
+    "apps/web/functions/",
+    "migrations/",
+    "scripts/",
+    "docker/",
+    ".env.example"
+  ],
+  "scripts": {
+    "start": "node bin/marshal.mjs",
+    "build": "cd apps/web && npm install --no-audit --no-fund && npx vite build",
+    "prepack": "npm run build",
+    "dev:web": "cd apps/web && npm run dev",
+    "dev:scanner": "npx tsx scripts/scanner.ts",
+    "dev:terminal": "npx tsx scripts/terminal-server.ts",
+    "dev:spaces": "npx tsx scripts/spaces-arranger.ts",
+    "dev:selfhost": "NODE_NO_WARNINGS=1 npx tsx packages/selfhost/src/server.ts",
+    "council": "NODE_NO_WARNINGS=1 npx tsx packages/council/src/cli.ts",
+    "scan": "npx tsx scripts/sync-projects.ts",
+    "test": "node scripts/run-tests.mjs",
+    "test:selfhost": "NODE_NO_WARNINGS=1 npx tsx packages/selfhost/src/smoke.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "hono": "^4.12.5",
+    "pg": "^8.21.0",
+    "redis": "^6.0.0",
+    "tsx": "^4.19.0",
+    "ws": "^8.19.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.0"
+  }
+}

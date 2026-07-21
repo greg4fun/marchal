@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marshal Workspace</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 380px; min-height: 400px; max-height: 580px; background: #030712; color: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; overflow-y: auto; }
+    .header { padding: 12px 16px; border-bottom: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { font-size: 15px; font-weight: 600; }
+    .header .status { width: 8px; height: 8px; border-radius: 50%; }
+    .header .status.online { background: #22c55e; }
+    .header .status.offline { background: #ef4444; }
+    .section { padding: 12px 16px; border-bottom: 1px solid #1f2937; }
+    .section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #6b7280; margin-bottom: 8px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat { background: #111827; border-radius: 8px; padding: 8px; text-align: center; }
+    .stat-value { font-size: 18px; font-weight: 700; color: #818cf8; }
+    .stat-label { font-size: 10px; color: #6b7280; margin-top: 2px; }
+    .domain-list { max-height: 120px; overflow-y: auto; }
+    .domain-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+    .domain-name { color: #9ca3af; font-size: 12px; font-family: monospace; }
+    .domain-count { color: #6b7280; font-size: 11px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary:hover { background: #818cf8; }
+    .btn-secondary { background: #111827; color: #9ca3af; border: 1px solid #1f2937; }
+    .btn-secondary:hover { background: #1f2937; color: #f9fafb; }
+    .btn-danger { background: #991b1b40; color: #ef4444; border: 1px solid #991b1b40; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; }
+    .actions { display: flex; flex-direction: column; gap: 6px; }
+    .row { display: flex; gap: 6px; }
+    .row > * { flex: 1; }
+    input, select { background: #111827; border: 1px solid #1f2937; border-radius: 6px; padding: 8px 10px; color: #f9fafb; font-size: 12px; width: 100%; font-family: monospace; }
+    input:focus, select:focus { outline: none; border-color: #6366f1; }
+    .snapshot-list { max-height: 100px; overflow-y: auto; }
+    .snapshot-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: #111827; border-radius: 6px; margin-bottom: 4px; }
+    .snapshot-name { font-size: 12px; color: #e5e7eb; }
+    .snapshot-meta { font-size: 10px; color: #6b7280; }
+    .snapshot-actions { display: flex; gap: 4px; }
+    .config-section { padding: 12px 16px; }
+    .config-row { margin-bottom: 8px; }
+    .config-label { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+    .msg { padding: 8px 12px; border-radius: 6px; font-size: 11px; margin-top: 6px; }
+    .msg-success { background: #22c55e20; color: #22c55e; }
+    .msg-error { background: #ef444420; color: #ef4444; }
+    .category-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin: 2px; }
+    .cat-development { background: #6366f120; color: #818cf8; }
+    .cat-documentation { background: #06b6d420; color: #06b6d4; }
+    .cat-communication { background: #f59e0b20; color: #f59e0b; }
+    .cat-social { background: #a855f720; color: #a855f7; }
+    .cat-media { background: #ef444420; color: #ef4444; }
+    .cat-productivity { background: #22c55e20; color: #22c55e; }
+    .cat-other { background: #6b728020; color: #6b7280; }
+    .hidden { display: none; }
+    .tab-bar { display: flex; border-bottom: 1px solid #1f2937; }
+    .tab-btn { flex: 1; padding: 8px; text-align: center; font-size: 11px; color: #6b7280; cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: #818cf8; border-bottom-color: #6366f1; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Marshal</h1>
+    <div class="status" id="status-dot"></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="session">Session</button>
+    <button class="tab-btn" data-tab="organize">Organize</button>
+    <button class="tab-btn" data-tab="snapshots">Snapshots</button>
+    <button class="tab-btn" data-tab="config">Config</button>
+  </div>
+
+  <!-- Session tab -->
+  <div id="tab-session">
+    <div class="section">
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Categories</div>
+      <div id="categories"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Top Domains</div>
+      <div class="domain-list" id="domains"></div>
+    </div>
+
+    <div class="section actions">
+      <div class="row">
+        <button class="btn btn-primary" id="btn-refresh">Refresh</button>
+        <button class="btn btn-secondary" id="btn-send">Send to Marshal</button>
+      </div>
+      <div class="row" style="margin-top: 6px;">
+        <button class="btn btn-secondary" id="btn-sync-history">Sync Full History</button>
+      </div>
+      <div id="sync-status" style="margin-top: 6px;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">AI Memories</div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-grab-memories" style="background:#7c3aed;">Grab open AI chats</button>
+      </div>
+      <div id="grab-msg" style="margin-top: 6px;"></div>
+      <div style="font-size:10px;color:#6b7280;margin-top:6px;">
+        Parses every open Claude / ChatGPT / Gemini conversation and saves it to Marshal → Browser → Memories.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Pastebin</div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-pb-send">Append URL to pastebin</button>
+      </div>
+      <div id="pb-msg" style="margin-top: 6px;"></div>
+      <div style="font-size:10px;color:#6b7280;margin-top:6px;">
+        Shortcut: <span style="color:#9ca3af;font-family:monospace">Alt+Shift+U</span>
+        &middot; appends to <span id="pb-key-hint" style="color:#9ca3af;font-family:monospace">urls</span>
+        &middot; <a href="#" id="pb-shortcuts-link" style="color:#818cf8;text-decoration:none">rebind</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Organize tab -->
+  <div id="tab-organize" class="hidden">
+    <div class="section">
+      <div class="section-title">Reorganize tabs into windows</div>
+      <div style="font-size:11px;color:#9ca3af;margin-bottom:10px;line-height:1.5;">
+        Consolidates every open tab into one window per group, each labelled with a coloured tab group.
+      </div>
+      <div class="config-row">
+        <div class="config-label">Group by</div>
+        <select id="organize-strategy">
+          <option value="logical">Logical — Marshal / AI / Dev / Comms / Social</option>
+          <option value="project">Project — each Marshal project its own window</option>
+          <option value="domain">Domain — one window per site</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btn-organize" style="margin-top:10px;">Reorganize into windows</button>
+      <button class="btn btn-primary" id="btn-arrange" style="margin-top:8px;background:#d97706;">Reorganize + arrange desktops</button>
+      <div id="organize-msg" style="margin-top:8px;"></div>
+      <div style="font-size:10px;color:#6b7280;margin-top:8px;">Pinned tabs stay where they are. “Arrange desktops” also spreads the windows across macOS desktops (needs the local spaces daemon running).</div>
+    </div>
+  </div>
+
+  <!-- Snapshots tab -->
+  <div id="tab-snapshots" class="hidden">
+    <div class="section">
+      <div class="section-title">Save Current Session</div>
+      <div class="row" style="margin-bottom: 8px;">
+        <input type="text" id="snapshot-name" placeholder="Snapshot name...">
+        <button class="btn btn-primary btn-sm" id="btn-save-snapshot">Save</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Saved Snapshots</div>
+      <div class="snapshot-list" id="snapshot-list"></div>
+    </div>
+  </div>
+
+  <!-- Config tab -->
+  <div id="tab-config" class="hidden">
+    <div class="config-section">
+      <div class="config-row">
+        <div class="config-label">Marshal Server URL</div>
+        <input type="text" id="config-server" placeholder="http://localhost:8787">
+      </div>
+      <div class="config-row">
+        <div class="config-label">API Token</div>
+        <input type="password" id="config-token" placeholder="lp_xxxxx">
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-save-config">Save</button>
+        <button class="btn btn-secondary" id="btn-test-config">Test</button>
+      </div>
+      <div id="config-msg"></div>
+
+      <div style="height:1px;background:#1f2937;margin:14px 0 10px;"></div>
+      <div class="section-title" style="margin-bottom:8px;">Pastebin</div>
+      <div class="config-row">
+        <div class="config-label">Pastebin URL</div>
+        <input type="text" id="pb-config-url" placeholder="https://pastebin.example.com">
+      </div>
+      <div class="config-row">
+        <div class="config-label">Bearer Token (PB_TOKEN)</div>
+        <input type="password" id="pb-config-token" placeholder="bearer token">
+      </div>
+      <div class="config-row">
+        <div class="config-label">Append key (URLs appended here, one per line)</div>
+        <input type="text" id="pb-config-key" placeholder="urls">
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-save-pb">Save</button>
+        <button class="btn btn-secondary" id="btn-test-pb">Test</button>
+      </div>
+      <div id="pb-config-msg"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "@marshal/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Types and constants shared between the API router, web app, and fleet scripts."
+}

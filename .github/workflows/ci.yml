@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # node:sqlite (self-host adapter) requires Node 24+
+      - run: npm install
+      - name: Run test suites
+        run: npm test
+        env:
+          MARSHAL_COUNCIL_PROVIDER: mock
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Typecheck + build the SPA
+        working-directory: apps/web
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit
+          npx vite build
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the self-host image
+        run: docker build -t marshal-ci .
+
+  pack-smoke:
+    # Protects the `npx agent-marshal` path: pack the tarball, install it into
+    # an empty dir, boot the server, and check the API answers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - name: Pack tarball (runs prepack → SPA build)
+        run: npm pack
+      - name: Install tarball into a clean dir and boot
+        run: |
+          TARBALL="$PWD"/agent-marshal-*.tgz
+          mkdir /tmp/pack-smoke && cd /tmp/pack-smoke
+          npm init -y >/dev/null
+          npm install $TARBALL --no-audit --no-fund
+          # Boot the server directly (no browser open) and probe it.
+          (cd node_modules/agent-marshal && MARSHAL_DB=/tmp/pack-smoke/m.db PORT=8787 npx tsx packages/selfhost/src/server.ts &)
+          for i in $(seq 1 30); do
+            sleep 2
+            if curl -sf http://localhost:8787/api/auth/setup | grep -q needs_setup; then
+              echo "pack-smoke OK"; exit 0
+            fi
+          done
+          echo "server never answered"; exit 1

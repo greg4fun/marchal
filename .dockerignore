@@ -1,0 +1,28 @@
+# Keep the build context small — node_modules/.git alone are hundreds of MB and
+# caused npm OOM during the image build.
+**/node_modules
+.git
+.github
+*.db
+*.db-wal
+*.db-shm
+board-output
+board-agents
+backups
+.backups
+**/dist
+apps/web/.wrangler
+apps/api/.wrangler
+apps/mobile/.expo
+apps/mobile/ios
+apps/mobile/android
+*.log
+.DS_Store
+docs
+*.md
+!README.md
+
+# local agent/tool state
+.claude
+.launchpad
+plans

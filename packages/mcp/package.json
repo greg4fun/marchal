@@ -1,0 +1,21 @@
+{
+  "name": "@marshal/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "marshal MCP server — drive the command centre and Board of Directors from any MCP client.",
+  "bin": {
+    "marshal-mcp": "src/server.ts"
+  },
+  "scripts": {
+    "start": "NODE_NO_WARNINGS=1 tsx src/server.ts",
+    "test": "NODE_NO_WARNINGS=1 tsx src/server.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

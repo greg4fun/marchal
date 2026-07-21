@@ -1,0 +1,12 @@
+-- In-container working directory override for isolated projects.
+--
+-- When a project is isolated (migration 0054), its host directory is bind-mounted
+-- at /workspace and every agent/terminal/code-server surface runs at /workspace by
+-- default. For monorepos the actual work happens in a subfolder, so this column
+-- lets the user point execution at e.g. `apps/web` → the in-box cwd becomes
+-- /workspace/apps/web. The whole repo is still mounted and visible in the box.
+--
+-- Stored as a path RELATIVE to /workspace. Blank/NULL = /workspace (today's behaviour).
+-- The value is sanitized at execution time (relative only, no `..` traversal) so it
+-- can never escape the mount. Ignored entirely when a project is not isolated.
+ALTER TABLE projects ADD COLUMN isolation_workdir TEXT;

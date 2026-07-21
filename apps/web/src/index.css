@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Operator-mode accents (docs/MODES.md D1) ─────────────────────────────
+   The shell sets data-mode on <html>; components consume the vars via
+   Tailwind arbitrary values (bg-[var(--mode-accent)], …). Swapping the
+   attribute swaps every accent atomically; elements with transition-colors
+   animate the change. Defaults (no attribute) fall back to indigo so member
+   users see the pre-modes accent untouched. */
+:root {
+  --mode-accent: #6366f1;
+  --mode-accent-soft: rgba(99, 102, 241, 0.12);
+  --mode-accent-text: #818cf8;
+  --mode-accent-border: rgba(99, 102, 241, 0.4);
+}
+[data-mode='inventor'] {
+  --mode-accent: #f59e0b;
+  --mode-accent-soft: rgba(245, 158, 11, 0.12);
+  --mode-accent-text: #fbbf24;
+  --mode-accent-border: rgba(245, 158, 11, 0.4);
+}
+[data-mode='developer'] {
+  --mode-accent: #22c55e;
+  --mode-accent-soft: rgba(34, 197, 94, 0.12);
+  --mode-accent-text: #4ade80;
+  --mode-accent-border: rgba(34, 197, 94, 0.4);
+}
+[data-mode='ai-operator'] {
+  --mode-accent: #8b5cf6;
+  --mode-accent-soft: rgba(139, 92, 246, 0.12);
+  --mode-accent-text: #a78bfa;
+  --mode-accent-border: rgba(139, 92, 246, 0.4);
+}
+[data-mode='ceo'] {
+  --mode-accent: #0ea5e9;
+  --mode-accent-soft: rgba(14, 165, 233, 0.12);
+  --mode-accent-text: #38bdf8;
+  --mode-accent-border: rgba(14, 165, 233, 0.4);
+}
+[data-mode='investor'] {
+  --mode-accent: #f43f5e;
+  --mode-accent-soft: rgba(244, 63, 94, 0.12);
+  --mode-accent-text: #fb7185;
+  --mode-accent-border: rgba(244, 63, 94, 0.4);
+}
+[data-mode='publisher'] {
+  --mode-accent: #14b8a6;
+  --mode-accent-soft: rgba(20, 184, 166, 0.12);
+  --mode-accent-text: #2dd4bf;
+  --mode-accent-border: rgba(20, 184, 166, 0.4);
+}
+/* Admin is deliberately monochrome — the service corridor, not a living room. */
+[data-mode='admin'] {
+  --mode-accent: #6b7280;
+  --mode-accent-soft: rgba(107, 114, 128, 0.12);
+  --mode-accent-text: #9ca3af;
+  --mode-accent-border: rgba(107, 114, 128, 0.4);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}
+
+/* Hide scrollbar for tab strips */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Markdown Preview */
+.markdown-preview {
+  color: #d1d5db;
+  line-height: 1.7;
+  font-size: 0.875rem;
+}
+.markdown-preview h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #374151;
+}
+.markdown-preview h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.markdown-preview h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+.markdown-preview h4, .markdown-preview h5, .markdown-preview h6 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.markdown-preview h1:first-child,
+.markdown-preview h2:first-child,
+.markdown-preview h3:first-child {
+  margin-top: 0;
+}
+.markdown-preview p {
+  margin-bottom: 0.75rem;
+}
+.markdown-preview strong {
+  color: #fff;
+  font-weight: 600;
+}
+.markdown-preview em {
+  font-style: italic;
+  color: #d1d5db;
+}
+.markdown-preview a {
+  color: #818cf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.markdown-preview a:hover {
+  color: #a5b4fc;
+}
+.markdown-preview code {
+  background: #1f2937;
+  color: #a5b4fc;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.8em;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+.markdown-preview pre {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.markdown-preview pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: #d1d5db;
+  font-size: 0.8rem;
+}
+.markdown-preview ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.markdown-preview ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.markdown-preview li {
+  margin-bottom: 0.25rem;
+  color: #d1d5db;
+}
+.markdown-preview li > ul, .markdown-preview li > ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+}
+.markdown-preview blockquote {
+  border-left: 3px solid #4b5563;
+  padding-left: 1rem;
+  color: #9ca3af;
+  font-style: italic;
+  margin: 0.75rem 0;
+}
+.markdown-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.8rem;
+}
+.markdown-preview th {
+  background: #1f2937;
+  color: #e5e7eb;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border: 1px solid #374151;
+}
+.markdown-preview td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #374151;
+  color: #d1d5db;
+}
+.markdown-preview tr:nth-child(even) {
+  background: #111827;
+}
+.markdown-preview hr {
+  border: none;
+  border-top: 1px solid #374151;
+  margin: 1.5rem 0;
+}
+.markdown-preview img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+.markdown-preview input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+/* Focus board: celebration burst */
+@keyframes particle-fly {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+.animate-particle-fly {
+  animation: particle-fly 900ms cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
+}
+
+@keyframes burst-bounce {
+  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  40%  { transform: translate(-50%, -50%) scale(1.6); opacity: 1; }
+  80%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+}
+.animate-burst-bounce {
+  animation: burst-bounce 900ms cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
+  color: #34d399;
+}
+
+/* Focus board: progress ring quick pulse */
+@keyframes progress-pulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.animate-progress-pulse {
+  animation: progress-pulse 600ms ease;
+}
+
+/* Focus board: "right now" card subtle glow */
+@keyframes now-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(99,102,241,0); }
+}
+.animate-now-glow {
+  animation: now-glow 2.4s ease-in-out infinite;
+}
+
+/* Card scale-bounce when marked done */
+@keyframes done-bounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.06); }
+  60%  { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+.animate-done-bounce {
+  animation: done-bounce 500ms ease;
+}
+
+/* Float-up +1 indicator */
+@keyframes float-up {
+  0%   { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+  20%  { transform: translate(-50%, -10px) scale(1.1); opacity: 1; }
+  100% { transform: translate(-50%, -60px) scale(1); opacity: 0; }
+}
+.animate-float-up {
+  animation: float-up 1.2s ease-out forwards;
+}

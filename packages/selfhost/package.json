@@ -1,0 +1,19 @@
+{
+  "name": "@marshal/selfhost",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-host adapter layer: runs the marshal control-plane API on Node + SQLite instead of Cloudflare D1/KV/Workers AI.",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "NODE_NO_WARNINGS=1 tsx src/server.ts",
+    "dev": "NODE_NO_WARNINGS=1 tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.12.5"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

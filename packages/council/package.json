@@ -1,0 +1,17 @@
+{
+  "name": "@marshal/council",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "marshal Board of Directors — a one-command, provider-agnostic strategic council (Ollama / Claude).",
+  "bin": {
+    "marshal-council": "src/cli.ts"
+  },
+  "scripts": {
+    "council": "NODE_NO_WARNINGS=1 tsx src/cli.ts",
+    "test": "NODE_NO_WARNINGS=1 tsx src/council.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

@@ -1,0 +1,12 @@
+-- APPLIED on remote (marshal-db) before this file was checked in — the
+-- column was created out-of-band via wrangler. File is renamed `.applied.sql`
+-- so glob-based migration runners skip it; SQLite has no
+-- `ADD COLUMN IF NOT EXISTS`, so replaying this would fail with
+-- "duplicate column name: project_id". Keep the statement for fresh-DB
+-- rebuilds — if you bootstrap a new D1 from this directory, rename back to
+-- `0041_focus_areas_project.sql` first.
+--
+-- 0041: Focus areas can have a default project.
+-- When a task is created inside a focus area, it inherits the area's project
+-- (callers can still override per-task). null means "fall back to the Inbox project".
+ALTER TABLE focus_areas ADD COLUMN project_id TEXT REFERENCES projects(id);

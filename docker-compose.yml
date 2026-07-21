@@ -1,0 +1,55 @@
+# marshal — `docker compose up` runs the whole local control plane in one command.
+#
+#   cp .env.example .env   # add a key, or leave empty to use Ollama
+#   docker compose up
+#   open http://localhost:8787
+#
+# Default profile: a single self-contained container on SQLite — no external
+# services. The `scale` profile adds Postgres + Redis (the adapters ship and
+# are tested); enable it with:
+#   docker compose --profile scale up
+# and uncomment POSTGRES_URL / REDIS_URL below so marshal uses them.
+
+services:
+  marshal:
+    build: .
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      PORT: 8787
+      MARSHAL_DB: /data/marshal.db
+      MARSHAL_SANDBOX: ${MARSHAL_SANDBOX:-worktree}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+      AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-}
+      # Scale profile backends — uncomment when running `--profile scale`:
+      # POSTGRES_URL: postgres://marshal:${POSTGRES_PASSWORD:-marshal}@postgres:5432/marshal
+      # REDIS_URL: redis://redis:6379
+    volumes:
+      - marshal-data:/data
+    restart: unless-stopped
+
+  # Optional scale backends — enable with: docker compose --profile scale up
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["scale"]
+    environment:
+      POSTGRES_USER: marshal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marshal}
+      POSTGRES_DB: marshal
+    volumes:
+      - marshal-pg:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["scale"]
+    volumes:
+      - marshal-redis:/data
+
+volumes:
+  marshal-data:
+  marshal-pg:
+  marshal-redis:
